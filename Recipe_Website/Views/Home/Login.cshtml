@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Login";
+}
+
+<section class="d-flex justify-content-center align-items-center" style="min-height:70vh;">
+    <div class="soft-card p-4" style="max-width:420px; width:100%;">
+        <h2 class="text-center mb-2" style="font-family:'DM Sans', sans-serif;">
+            Welcome back
+        </h2>
+
+        <p class="text-muted text-center mb-4" style="font-size:0.95rem;">
+            Log in to save recipes and manage your meal plan.
+        </p>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Email</label>
+            <input id="loginEmail"
+                   class="form-control"
+                   type="email"
+                   placeholder="you@example.com" />
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Password</label>
+            <input id="loginPassword"
+                   class="form-control"
+                   type="password"
+                   placeholder="••••••••" />
+        </div>
+
+        <!-- Error -->
+        <div id="loginError" class="text-danger small mb-2" style="display:none;"></div>
+
+        <!-- Login Button -->
+        <button id="loginBtn" class="btn btn-peach w-100">
+            Log in
+        </button>
+
+        <p class="mt-3 text-center small">
+            Don’t have an account?
+            <a href="/Home/Register" class="fw-semibold" style="color:#ff8750;">Sign up</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorEl = document.getElementById('loginError');
+            errorEl.style.display = "none";
+
+            if (!email || !password) {
+                errorEl.textContent = "Please enter both email and password.";
+                errorEl.style.display = "block";
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (!res.ok) {
+                    errorEl.textContent = "Invalid email or password.";
+                    errorEl.style.display = "block";
+                    return;
+                }
+
+                const data = await res.json();
+                // AuthResponse: { token, userId, email, displayName, isAdmin }
+
+                localStorage.setItem('jwt', data.token);
+                localStorage.setItem('isAdmin', data.isAdmin ? 'true' : 'false');
+                localStorage.setItem('displayName', data.displayName || '');
+                localStorage.setItem('email', data.email || '');
+
+                // If admin, go straight to admin dashboard
+                if (data.isAdmin) {
+                    window.location.href = '/Admin';
+                } else {
+                    window.location.href = '/';
+                }
+            } catch (e) {
+                console.error(e);
+                errorEl.textContent = "Something went wrong. Please try again.";
+                errorEl.style.display = "block";
+            }
+        });
+    </script>
+}

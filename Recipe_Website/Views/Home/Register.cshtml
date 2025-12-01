@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<section class="d-flex justify-content-center align-items-center" style="min-height:70vh;">
+    <div class="soft-card p-4" style="max-width:460px; width:100%;">
+        <h2 class="text-center mb-2" style="font-family:'DM Sans', sans-serif;">
+            Create an account
+        </h2>
+
+        <p class="text-muted text-center mb-4" style="font-size:0.95rem;">
+            Save your favourite recipes and build weekly meal plans.
+        </p>
+
+        <!-- Display Name -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Display name</label>
+            <input id="regName" class="form-control" placeholder="Your Name" />
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Email</label>
+            <input id="regEmail" class="form-control" type="email" placeholder="you@example.com" />
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Password</label>
+            <input id="regPassword" class="form-control" type="password" placeholder="••••••••" />
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Confirm password</label>
+            <input id="regPassword2" class="form-control" type="password" placeholder="••••••••" />
+        </div>
+
+        <!-- Error -->
+        <div id="regError" class="text-danger small mb-2" style="display:none;"></div>
+
+        <!-- Sign Up Button -->
+        <button id="regBtn" class="btn btn-peach w-100">
+            Sign up
+        </button>
+
+        <p class="mt-3 text-center small">
+            Already have an account?
+            <a href="/Home/Login" class="fw-semibold" style="color:#ff8750;">Log in</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.getElementById('regBtn').addEventListener('click', async () => {
+            const displayName = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const password2 = document.getElementById('regPassword2').value.trim();
+            const errorEl = document.getElementById('regError');
+
+            errorEl.style.display = "none";
+            errorEl.textContent = "";
+
+            // Basic front-end validation
+            if (!displayName || !email || !password || !password2) {
+                errorEl.textContent = "Please fill out all fields.";
+                errorEl.style.display = "block";
+                return;
+            }
+
+            if (password !== password2) {
+                errorEl.textContent = "Passwords do not match.";
+                errorEl.style.display = "block";
+                return;
+            }
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ displayName, email, password })
+            });
+
+            if (!res.ok) {
+                errorEl.textContent = "Could not create account.";
+                errorEl.style.display = "block";
+                return;
+            }
+
+            // After register, send them to login
+            window.location.href = '/Home/Login';
+        });
+    </script>
+}
